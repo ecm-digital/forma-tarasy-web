@@ -34,11 +34,11 @@ export function buildWhatsAppConfiguratorUrl(params: {
 }
 
 export const NAV_LINKS = [
-  { href: '#cennik', label: 'Pakiety' },
-  { href: '#wycena', label: 'Konfigurator' },
-  { href: '#realizacje', label: 'Realizacje' },
-  { href: '#proces', label: 'Proces' },
-  { href: '#faq', label: 'Pytania' },
+  { href: '/#cennik', label: 'Pakiety' },
+  { href: '/#wycena', label: 'Konfigurator' },
+  { href: '/#realizacje', label: 'Realizacje' },
+  { href: '/baza-wiedzy', label: 'Baza wiedzy' },
+  { href: '/blog', label: 'Blog' },
 ];
 
 export const HERO_STATS = [

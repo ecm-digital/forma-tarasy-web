@@ -358,12 +358,24 @@ export function Contact({ leadContext, onClearContext }: ContactProps) {
   );
 }
 
-export function Footer() {
+export function Footer({ onNavigate }: { onNavigate?: (to: string) => void }) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!onNavigate) return;
+    e.preventDefault();
+    onNavigate(href);
+  };
+
   return (
     <footer className="border-t border-line bg-cream pb-20 md:pb-0">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 py-12 md:flex-row md:items-end md:justify-between md:px-8">
         <div>
-          <p className="text-sm font-medium tracking-[0.28em]">{BRAND.name}</p>
+          <a
+            href="/"
+            onClick={(e) => handleNav(e, '/')}
+            className="text-sm font-medium tracking-[0.28em]"
+          >
+            {BRAND.name}
+          </a>
           <p className="mt-3 max-w-xs text-sm text-ink/60">
             {BRAND.tagline}. Projekt, realizacja tarasów i ogrodów w Warszawie i powiecie
             wołomińskim.
@@ -371,11 +383,23 @@ export function Footer() {
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/70" aria-label="Stopka">
           {NAV_LINKS.map((item) => (
-            <a key={item.href} href={item.href} className="hover:text-ink">
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleNav(e, item.href)}
+              className="hover:text-ink"
+            >
               {item.label}
             </a>
           ))}
-          <a href="#kontakt" className="hover:text-ink">
+          <a href="/realizacja/" className="hover:text-ink">
+            Realizacja: Łomianki
+          </a>
+          <a
+            href="/#kontakt"
+            onClick={(e) => handleNav(e, '/#kontakt')}
+            className="hover:text-ink"
+          >
             Kontakt
           </a>
         </nav>

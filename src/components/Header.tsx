@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { BRAND, NAV_LINKS, WHATSAPP_DEFAULT } from '../data/site';
 import { trackEvent } from '../lib/firebase';
 
-export function SeasonBanner() {
+interface HeaderProps {
+  currentPath: string;
+  onNavigate: (to: string) => void;
+}
+
+export function SeasonBanner({ onNavigate }: { onNavigate: (to: string) => void }) {
   return (
     <aside
       aria-label="Informacja o sezonie i terminach"
@@ -15,9 +20,13 @@ export function SeasonBanner() {
           Zima to idealny czas na projekt · Start realizacji: wiosna 2027 (Warszawa i powiat wołomiński)
         </span>
         <a
-          href="#wycena"
+          href="/#wycena"
           className="ml-1 inline-flex items-center gap-1 font-semibold text-brass underline decoration-brass underline-offset-4 transition hover:text-cream"
-          onClick={() => trackEvent('click_season_banner', { season: 'winter_2027' })}
+          onClick={(e) => {
+            e.preventDefault();
+            trackEvent('click_season_banner', { season: 'winter_2027' });
+            onNavigate('/#wycena');
+          }}
         >
           Konfigurator &rarr;
         </a>
@@ -26,9 +35,11 @@ export function SeasonBanner() {
   );
 }
 
-export function Header() {
+export function Header({ currentPath, onNavigate }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const isSubpage = currentPath !== '/';
+  const solid = isSubpage || scrolled || menuOpen;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -44,46 +55,62 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    onNavigate(href);
+  };
+
   return (
     <>
-      <SeasonBanner />
+      <SeasonBanner onNavigate={onNavigate} />
       <header
-        className={`sticky top-0 z-40 -mb-14 transition-colors duration-300 md:-mb-20 ${
-          scrolled || menuOpen
-            ? 'nav-blur border-b border-line/70'
-            : 'bg-transparent'
-        }`}
+        className={`sticky top-0 z-40 transition-colors duration-300 ${
+          isSubpage ? '' : '-mb-14 md:-mb-20'
+        } ${solid ? 'nav-blur border-b border-line/70' : 'bg-transparent'}`}
       >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 md:h-20 md:px-8">
           <a
-            href="#start"
+            href="/"
+            onClick={(e) => handleLinkClick(e, '/')}
             className="relative z-10 text-sm font-medium tracking-[0.28em]"
           >
-            <span className={scrolled || menuOpen ? 'text-ink' : 'text-cream'}>
-              {BRAND.name}
-            </span>
+            <span className={solid ? 'text-ink' : 'text-cream'}>{BRAND.name}</span>
           </a>
 
           <nav className="hidden items-center gap-7 lg:flex xl:gap-9" aria-label="Główna nawigacja">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className={`text-[12px] font-medium tracking-[0.16em] uppercase transition-opacity hover:opacity-70 ${
-                  scrolled ? 'text-ink' : 'text-cream drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive =
+                (item.href === '/blog' && currentPath.startsWith('/blog')) ||
+                (item.href === '/baza-wiedzy' && currentPath.startsWith('/baza-wiedzy'));
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleLinkClick(e, item.href)}
+                  className={`text-[12px] font-medium tracking-[0.16em] uppercase transition-opacity hover:opacity-70 ${
+                    solid
+                      ? isActive
+                        ? 'text-forest underline decoration-brass underline-offset-8'
+                        : 'text-ink'
+                      : 'text-cream drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
             <a
-              href="#kontakt"
+              href="/#kontakt"
               className={`border px-4 py-2 text-[12px] font-medium tracking-[0.16em] uppercase transition-colors ${
-                scrolled
-                  ? 'border-forest bg-forest text-cream hover:bg-ink hover:border-ink'
+                solid
+                  ? 'border-forest bg-forest text-cream hover:border-ink hover:bg-ink'
                   : 'border-cream/80 bg-ink/25 text-cream backdrop-blur-sm hover:bg-cream hover:text-ink'
               }`}
-              onClick={() => trackEvent('click_cta', { place: 'header', action: 'visit' })}
+              onClick={(e) => {
+                trackEvent('click_cta', { place: 'header', action: 'visit' });
+                handleLinkClick(e, '/#kontakt');
+              }}
             >
               Umów wizję
             </a>
@@ -92,7 +119,7 @@ export function Header() {
           <button
             type="button"
             className={`relative z-10 flex h-11 w-11 items-center justify-center lg:hidden ${
-              scrolled || menuOpen ? 'text-ink' : 'text-cream'
+              solid ? 'text-ink' : 'text-cream'
             }`}
             aria-label={menuOpen ? 'Zamknij menu' : 'Otwórz menu'}
             aria-expanded={menuOpen}
@@ -120,15 +147,15 @@ export function Header() {
                 <a
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => handleLinkClick(e, item.href)}
                   className="font-display text-3xl text-ink"
                 >
                   {item.label}
                 </a>
               ))}
               <a
-                href="#kontakt"
-                onClick={() => setMenuOpen(false)}
+                href="/#kontakt"
+                onClick={(e) => handleLinkClick(e, '/#kontakt')}
                 className="font-display text-3xl text-forest"
               >
                 Bezpłatna wizja i kontakt
